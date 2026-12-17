@@ -52,7 +52,7 @@ def show_main_menu(profile):
     print("12. Store Family List")
     print("13. Store Packages")
     print("14. Redemables")
-    print("15. Xtra combo plus")
+    print("15. XCP")
     print("16. add on xcp 10gb")
     print("17. add on xcp 15gb")
     print("18. Xtra combo Flex")
