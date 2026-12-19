@@ -61,14 +61,14 @@ def show_main_menu(profile):
         f"[dim]Aktif:[/] [cyan]{expired_at_dt}[/]",
     )
     info.add_row(
-        f"[magenta]{profile['point_info']}[/]",
+        f"[bold yellow]{profile['point_info']}[/]",
         "",
     )
 
     console.print(
         Panel(
             info,
-            title="[bold bright_magenta]ENGSEL CLI DASHBOARD[/]",
+            title="[bold yellow]ENGSEL CLI DASHBOARD[/]",
             border_style="bright_cyan",
             box=box.ROUNDED,
             padding=(0, 1),
@@ -88,32 +88,32 @@ def show_main_menu(profile):
     menu.add_column("STORE & LAINNYA", style="white", ratio=1)
 
     left_items = [
-        "[bold green][ 1][/] Login / Ganti Akun",
-        "[bold green][ 2][/] Paket Saya",
-        "[bold red][ 3][/] Beli [bold orange1]HOT[/]",
-        "[bold red][ 4][/] Beli [bold orange1]HOT-2[/]",
-        "[bold green][ 5][/] Option Code",
-        "[bold green][ 6][/] Family Code",
-        "[bold yellow][ 7][/] Family (Loop)",
-        "[bold cyan][ 8][/] Riwayat Transaksi",
-        "[bold cyan][ 9][/] Family / Akrab",
-        "[bold cyan][10][/] Circle",
-        "[bold yellow][ R][/] Register",
-        "[bold yellow][ N][/] Notifikasi",
+        "[bold green][ 1][/] [spring_green2]Login / Ganti Akun[/]",
+        "[bold green][ 2][/] [spring_green2]Paket Saya[/]",
+        "[bold red][ 3][/] [gold1]Beli HOT[/]",
+        "[bold red][ 4][/] [gold1]Beli HOT-2[/]",
+        "[bold green][ 5][/] [aquamarine1]Option Code[/]",
+        "[bold green][ 6][/] [aquamarine1]Family Code[/]",
+        "[bold yellow][ 7][/] [gold1]Family (Loop)[/]",
+        "[bold cyan][ 8][/] [sky_blue1]Riwayat Transaksi[/]",
+        "[bold cyan][ 9][/] [sky_blue1]Family / Akrab[/]",
+        "[bold cyan][10][/] [sky_blue1]Circle[/]",
+        "[bold yellow][ R][/] [plum1]Register[/]",
+        "[bold yellow][ N][/] [aquamarine1]Notifikasi[/]",
     ]
 
     right_items = [
-        "[bold magenta][11][/] Store Segments",
-        "[bold magenta][12][/] Store Family List",
-        "[bold magenta][13][/] Store Packages",
-        "[bold magenta][14][/] Redeemables",
-        "[bold bright_green][15][/] XCP",
-        "[bold bright_green][16][/] XCP Add On 10GB",
-        "[bold bright_green][17][/] XCP Add On 15GB",
-        "[bold bright_green][18][/] Xtra Combo Flex",
-        "[bold yellow][ V][/] Validate MSISDN",
-        "[bold orange1][00][/] Bookmark Paket",
-        "[bold red][99][/] Tutup Aplikasi",
+        "[bold magenta][11][/] [aquamarine1]Store Segments[/]",
+        "[bold magenta][12][/] [aquamarine1]Store Family List[/]",
+        "[bold magenta][13][/] [aquamarine1]Store Packages[/]",
+        "[bold magenta][14][/] [plum1]Redeemables[/]",
+        "[bold bright_green][15][/] [gold1]XCP[/]",
+        "[bold bright_green][16][/] [spring_green2]XCP Add On 10GB[/]",
+        "[bold bright_green][17][/] [spring_green2]XCP Add On 15GB[/]",
+        "[bold bright_green][18][/] [spring_green2]Xtra Combo Flex[/]",
+        "[bold yellow][ V][/] [sky_blue1]Validate MSISDN[/]",
+        "[bold orange1][00][/] [gold1]Bookmark Paket[/]",
+        "[bold red][99][/] [salmon1]Tutup Aplikasi[/]",
         Text("[t] pause • [s] sentry", style="dim"),
     ]
 
@@ -294,4 +294,3 @@ if __name__ == "__main__":
         main()
     except KeyboardInterrupt:
         console.print("\n[bold yellow]Exiting the application.[/]")
-
