@@ -1,10 +1,17 @@
 from dotenv import load_dotenv
 
 from app.service.git import check_for_updates
+
 load_dotenv()
 
 import sys, json
 from datetime import datetime
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
+from rich import box
+from rich.text import Text
+
 from app.menus.util import clear_screen, pause
 from app.client.engsel import (
     get_balance,
@@ -27,45 +34,96 @@ from app.menus.store.search import show_family_list_menu, show_store_packages_me
 from app.menus.store.redemables import show_redeemables_menu
 from app.client.registration import dukcapil
 
-WIDTH = 55
+console = Console()
+
 
 def show_main_menu(profile):
     clear_screen()
-    print("=" * WIDTH)
-    expired_at_dt = datetime.fromtimestamp(profile["balance_expired_at"]).strftime("%Y-%m-%d")
-    print(f"Nomor: {profile['number']} | Type: {profile['subscription_type']}".center(WIDTH))
-    print(f"Pulsa: Rp {profile['balance']} | Aktif sampai: {expired_at_dt}".center(WIDTH))
-    print(f"{profile['point_info']}".center(WIDTH))
-    print("=" * WIDTH)
-    print("Menu:")
-    print("1. Login/Ganti akun")
-    print("2. Lihat Paket Saya")
-    print("3. Beli Paket 🔥 HOT 🔥")
-    print("4. Beli Paket 🔥 HOT-2 🔥")
-    print("5. Beli Paket Berdasarkan Option Code")
-    print("6. Beli Paket Berdasarkan Family Code")
-    print("7. Beli Semua Paket di Family Code (loop)")
-    print("8. Riwayat Transaksi")
-    print("9. Family Plan/Akrab Organizer")
-    print("10. Circle")
-    print("11. Store Segments")
-    print("12. Store Family List")
-    print("13. Store Packages")
-    print("14. Redemables")
-    print("15. XCP")
-    print("16. add on xcp 10gb")
-    print("17. add on xcp 15gb")
-    print("18. Xtra combo Flex")
-    print("R. Register")
-    print("N. Notifikasi")
-    print("V. Validate msisdn")
-    print("00. Bookmark Paket")
-    print("99. Tutup aplikasi")
-    print("-------------------------------------------------------")
 
-show_menu = True
+    exp_ts = profile.get("balance_expired_at") or 0
+    expired_at_dt = datetime.fromtimestamp(exp_ts).strftime("%Y-%m-%d") if exp_ts else "N/A"
+    balance_fmt = (
+        f"{profile['balance']:,}".replace(",", ".")
+        if isinstance(profile.get("balance"), int)
+        else str(profile.get("balance"))
+    )
+
+    # Panel Info Akun
+    info = Table.grid(expand=True, padding=(0, 1))
+    info.add_column(justify="left", style="white")
+    info.add_column(justify="right", style="cyan")
+    info.add_row(
+        f"[dim]Nomor:[/] [bold white]{profile['number']}[/]",
+        f"[dim]Tipe:[/] [bold yellow]{profile['subscription_type']}[/]",
+    )
+    info.add_row(
+        f"[dim]Pulsa:[/] [bold green]Rp {balance_fmt}[/]",
+        f"[dim]Aktif:[/] [cyan]{expired_at_dt}[/]",
+    )
+    info.add_row(
+        f"[magenta]{profile['point_info']}[/]",
+        "",
+    )
+
+    console.print(
+        Panel(
+            info,
+            title="[bold bright_magenta]ENGSEL CLI DASHBOARD[/]",
+            border_style="bright_cyan",
+            box=box.ROUNDED,
+            padding=(0, 1),
+        )
+    )
+
+    # Tabel Menu 2 Kolom
+    menu = Table(
+        show_header=True,
+        header_style="bold bright_cyan",
+        box=box.ROUNDED,
+        border_style="blue",
+        expand=True,
+        padding=(0, 1),
+    )
+    menu.add_column("AKUN & PAKET", style="white", ratio=1)
+    menu.add_column("STORE & LAINNYA", style="white", ratio=1)
+
+    left_items = [
+        "[bold green][ 1][/] Login / Ganti Akun",
+        "[bold green][ 2][/] Paket Saya",
+        "[bold red][ 3][/] Beli [bold orange1]HOT[/]",
+        "[bold red][ 4][/] Beli [bold orange1]HOT-2[/]",
+        "[bold green][ 5][/] Option Code",
+        "[bold green][ 6][/] Family Code",
+        "[bold yellow][ 7][/] Family (Loop)",
+        "[bold cyan][ 8][/] Riwayat Transaksi",
+        "[bold cyan][ 9][/] Family / Akrab",
+        "[bold cyan][10][/] Circle",
+        "[bold yellow][ R][/] Register",
+        "[bold yellow][ N][/] Notifikasi",
+    ]
+
+    right_items = [
+        "[bold magenta][11][/] Store Segments",
+        "[bold magenta][12][/] Store Family List",
+        "[bold magenta][13][/] Store Packages",
+        "[bold magenta][14][/] Redeemables",
+        "[bold bright_green][15][/] XCP",
+        "[bold bright_green][16][/] XCP Add On 10GB",
+        "[bold bright_green][17][/] XCP Add On 15GB",
+        "[bold bright_green][18][/] Xtra Combo Flex",
+        "[bold yellow][ V][/] Validate MSISDN",
+        "[bold orange1][00][/] Bookmark Paket",
+        "[bold red][99][/] Tutup Aplikasi",
+        Text("[t] pause • [s] sentry", style="dim"),
+    ]
+
+    for left, right in zip(left_items, right_items):
+        menu.add_row(left, right)
+
+    console.print(menu)
+
+
 def main():
-    
     while True:
         active_user = AuthInstance.get_active_user()
 
@@ -74,27 +132,28 @@ def main():
             balance = get_balance(AuthInstance.api_key, active_user["tokens"]["id_token"])
             balance_remaining = balance.get("remaining")
             balance_expired_at = balance.get("expired_at")
-            
+
             point_info = "Points: N/A | Tier: N/A"
-            
+
             if active_user["subscription_type"] == "PREPAID":
                 tiering_data = get_tiering_info(AuthInstance.api_key, active_user["tokens"])
                 tier = tiering_data.get("tier", 0)
                 current_point = tiering_data.get("current_point", 0)
                 point_info = f"Points: {current_point} | Tier: {tier}"
-            
+
             profile = {
                 "number": active_user["number"],
                 "subscriber_id": active_user["subscriber_id"],
                 "subscription_type": active_user["subscription_type"],
                 "balance": balance_remaining,
                 "balance_expired_at": balance_expired_at,
-                "point_info": point_info
+                "point_info": point_info,
             }
 
             show_main_menu(profile)
 
-            choice = input("Pilih menu: ")
+            choice = console.input("\n[bold bright_cyan]Pilih menu > [/]").strip()
+
             # Testing shortcuts
             if choice.lower() == "t":
                 pause()
@@ -103,7 +162,7 @@ def main():
                 if selected_user_number:
                     AuthInstance.set_active_user(selected_user_number)
                 else:
-                    print("No user selected or failed to load user.")
+                    console.print("[bold red]No user selected or failed to load user.[/]")
                 continue
             elif choice == "2":
                 fetch_my_packages()
@@ -120,7 +179,7 @@ def main():
                     AuthInstance.api_key,
                     active_user["tokens"],
                     option_code,
-                    False
+                    False,
                 )
             elif choice == "6":
                 family_code = input("Enter family code (or '99' to cancel): ")
@@ -138,8 +197,8 @@ def main():
                 except ValueError:
                     start_from_option = 1
 
-                use_decoy = input("Use decoy package? (y/n): ").lower() == 'y'
-                pause_on_success = input("Pause on each successful purchase? (y/n): ").lower() == 'y'
+                use_decoy = input("Use decoy package? (y/n): ").lower() == "y"
+                pause_on_success = input("Pause on each successful purchase? (y/n): ").lower() == "y"
                 delay_seconds = input("Delay seconds between purchases (0 for no delay): ")
                 try:
                     delay_seconds = int(delay_seconds)
@@ -150,7 +209,7 @@ def main():
                     use_decoy,
                     pause_on_success,
                     delay_seconds,
-                    start_from_option
+                    start_from_option,
                 )
             elif choice == "8":
                 show_transaction_history(AuthInstance.api_key, active_user["tokens"])
@@ -160,21 +219,19 @@ def main():
                 show_circle_info(AuthInstance.api_key, active_user["tokens"])
             elif choice == "11":
                 input_11 = input("Is enterprise store? (y/n): ").lower()
-                is_enterprise = input_11 == 'y'
+                is_enterprise = input_11 == "y"
                 show_store_segments_menu(is_enterprise)
             elif choice == "12":
                 input_12_1 = input("Is enterprise? (y/n): ").lower()
-                is_enterprise = input_12_1 == 'y'
-                show_family_list_menu(profile['subscription_type'], is_enterprise)
+                is_enterprise = input_12_1 == "y"
+                show_family_list_menu(profile["subscription_type"], is_enterprise)
             elif choice == "13":
                 input_13_1 = input("Is enterprise? (y/n): ").lower()
-                is_enterprise = input_13_1 == 'y'
-                
-                show_store_packages_menu(profile['subscription_type'], is_enterprise)
+                is_enterprise = input_13_1 == "y"
+                show_store_packages_menu(profile["subscription_type"], is_enterprise)
             elif choice == "14":
                 input_14_1 = input("Is enterprise? (y/n): ").lower()
-                is_enterprise = input_14_1 == 'y'
-                
+                is_enterprise = input_14_1 == "y"
                 show_redeemables_menu(is_enterprise)
             elif choice == "15":
                 get_packages_by_family("23b71540-8785-4abe-816d-e9b4efa48f95")
@@ -187,13 +244,13 @@ def main():
             elif choice == "00":
                 show_bookmark_menu()
             elif choice == "99":
-                print("Exiting the application.")
+                console.print("[bold yellow]Exiting the application.[/]")
                 sys.exit(0)
             elif choice.lower() == "r":
                 msisdn = input("Enter msisdn (628xxxx): ")
                 nik = input("Enter NIK: ")
                 kk = input("Enter KK: ")
-                
+
                 res = dukcapil(
                     AuthInstance.api_key,
                     msisdn,
@@ -213,10 +270,10 @@ def main():
                 pause()
             elif choice.lower() == "n":
                 show_notification_menu()
-            elif choice == "s":
+            elif choice.lower() == "s":
                 enter_sentry_mode()
             else:
-                print("Invalid choice. Please try again.")
+                console.print("[bold red]Invalid choice. Please try again.[/]")
                 pause()
         else:
             # Not logged in
@@ -224,17 +281,17 @@ def main():
             if selected_user_number:
                 AuthInstance.set_active_user(selected_user_number)
             else:
-                print("No user selected or failed to load user.")
+                console.print("[bold red]No user selected or failed to load user.[/]")
+
 
 if __name__ == "__main__":
     try:
-        print("Checking for updates...")
+        console.print("[cyan]Checking for updates...[/]")
         need_update = check_for_updates()
         if need_update:
             pause()
 
         main()
     except KeyboardInterrupt:
-        print("\nExiting the application.")
-    # except Exception as e:
-    #     print(f"An error occurred: {e}")
+        console.print("\n[bold yellow]Exiting the application.[/]")
+
