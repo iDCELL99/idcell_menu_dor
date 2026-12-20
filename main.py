@@ -4,8 +4,10 @@ from app.service.git import check_for_updates
 
 load_dotenv()
 
+import math
 import sys, json
 from datetime import datetime
+from itertools import zip_longest
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
@@ -75,7 +77,7 @@ def show_main_menu(profile):
         )
     )
 
-    # Tabel Menu 2 Kolom
+    # Tabel Menu 2 Kolom (otomatis rata kiri-kanan saat item ditambah)
     menu = Table(
         show_header=True,
         header_style="bold bright_cyan",
@@ -87,7 +89,7 @@ def show_main_menu(profile):
     menu.add_column("AKUN & PAKET", style="white", ratio=1)
     menu.add_column("STORE & LAINNYA", style="white", ratio=1)
 
-    left_items = [
+    all_items = [
         "[bold green][ 1][/] [spring_green2]Login / Ganti Akun[/]",
         "[bold green][ 2][/] [spring_green2]Paket Saya[/]",
         "[bold red][ 3][/] [gold1]Beli HOT[/]",
@@ -100,9 +102,6 @@ def show_main_menu(profile):
         "[bold cyan][10][/] [sky_blue1]Circle[/]",
         "[bold yellow][ R][/] [plum1]Register[/]",
         "[bold yellow][ N][/] [aquamarine1]Notifikasi[/]",
-    ]
-
-    right_items = [
         "[bold magenta][11][/] [aquamarine1]Store Segments[/]",
         "[bold magenta][12][/] [aquamarine1]Store Family List[/]",
         "[bold magenta][13][/] [aquamarine1]Store Packages[/]",
@@ -117,7 +116,11 @@ def show_main_menu(profile):
         Text("[t] pause • [s] sentry", style="dim"),
     ]
 
-    for left, right in zip(left_items, right_items):
+    mid = math.ceil(len(all_items) / 2)
+    left_items = all_items[:mid]
+    right_items = all_items[mid:]
+
+    for left, right in zip_longest(left_items, right_items, fillvalue=""):
         menu.add_row(left, right)
 
     console.print(menu)
